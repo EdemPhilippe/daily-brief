@@ -1,0 +1,13 @@
+{
+  "econ_module": 81,
+  "law_act": "Borrowers and Lenders Act, 2020 (Act 1052)",
+  "law_module": 2,
+  "tracks": [
+    { "name": "Act 992", "done": 14, "total": 14 },
+    { "name": "Act 1015", "done": 4, "total": 4 },
+    { "name": "Act 930", "done": 4, "total": 4 },
+    { "name": "Act 929", "done": 2, "total": 2 },
+    { "name": "Act 1052", "done": 1, "total": 2 },
+    { "name": "Econ 101", "done": 80, "total": 80 }
+  ]
+}
