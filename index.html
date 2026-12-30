@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Brief" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Ghana Energy, Finance & Legal — Daily Brief</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #d4af37;
+      --accent-soft: rgba(212, 175, 55, 0.14);
+      --green: #10b981;
+      --red: #ef4444;
+      --radius: 12px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --border: #d8e0e8;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #9a7414;
+      --accent-soft: rgba(154, 116, 20, 0.1);
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand span { font-size: 0.76rem; color: var(--muted); display: block; }
+
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+    button.primary:hover { opacity: 0.92; color: #0f172a; }
+    button.done {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Search & Jump Bar */
+    .search-wrap { position: relative; padding-bottom: 12px; }
+    #searchInput {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      outline: none;
+    }
+    #searchInput:focus { border-color: var(--accent); }
+
+    .search-results {
+      display: none;
+      position: absolute;
+      left: 0; right: 0; top: calc(100% - 8px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      z-index: 80;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--surface-2); }
+    .search-item strong { color: var(--accent); display: block; font-size: 0.78rem; }
+
+    /* Track Progress Strip */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 18px 0 14px;
+      box-shadow: var(--shadow);
+    }
+    .progress-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .track-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+    .track-pill .top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .track-pill strong { color: var(--text); }
+    .mini-bar {
+      height: 5px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mini-fill { height: 100%; background: var(--green); }
+
+    /* Daily Navigation Bar */
+    .day-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .day-nav-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select {
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 10px;
+      font-weight: 600;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.08rem; font-weight: 700; margin: 3px 0; }
+    .kpi-note { font-size: 0.74rem; color: var(--muted); }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    /* Daily Update Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 130px;
+      transition: border-color 0.25s ease;
+    }
+    .card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .card h2 {
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .card ul { padding-left: 18px; }
+    .card li { margin-bottom: 6px; font-size: 0.91rem; }
+    .card p { font-size: 0.91rem; margin-bottom: 8px; }
+    .callout {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    @media print {
+      header, .progress-card, .day-nav { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <h1>Ghana Daily Brief</h1>
+          <span>Energy • Finance • Legal Updates</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="resumeBtn" type="button">Resume</button>
+        <button id="themeBtn" type="button">Light Mode</button>
+        <button class="primary" type="button" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Search & jump: e.g. Brent, T-Bill, Act 1052, VASP, mining, case law..." autocomplete="off" />
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="progress-card">
+    <div class="progress-head">
+      <span>Daily Briefs Progress</span>
+      <span id="overallText">0 / 0 read (0%)</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="overallFill"></div></div>
+    <div class="track-grid" id="trackGrid"></div>
+  </section>
+
+  <nav class="day-nav">
+    <div class="day-nav-left">
+      <button id="prevDayBtn" type="button">← Older</button>
+      <select id="daySelect" aria-label="Choose Daily Brief"></select>
+      <button id="nextDayBtn" type="button">Newer →</button>
+    </div>
+    <button id="markDoneBtn" type="button">Mark Brief Done</button>
+  </nav>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+  <section id="sectionsWrap"></section>
+</main>
+
+<script>
+  let DAILY_BRIEFS = [];
+  let TRACKS = [];
+  let currentIndex = 0;
+  let readDates = new Set(JSON.parse(localStorage.getItem("gdb_read_dates") || "[]"));
+
+  const daySelect = document.getElementById("daySelect");
+  const prevDayBtn = document.getElementById("prevDayBtn");
+  const nextDayBtn = document.getElementById("nextDayBtn");
+  const markDoneBtn = document.getElementById("markDoneBtn");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const kpiGrid = document.getElementById("kpiGrid");
+  const sectionsWrap = document.getElementById("sectionsWrap");
+  const overallText = document.getElementById("overallText");
+  const overallFill = document.getElementById("overallFill");
+  const trackGrid = document.getElementById("trackGrid");
+  const searchInput = document.getElementById("searchInput");
+  const searchResults = document.getElementById("searchResults");
+  const themeBtn = document.getElementById("themeBtn");
+
+  function updateDropdownChecks() {
+    Array.from(daySelect.options).forEach((opt, i) => {
+      const b = DAILY_BRIEFS[i];
+      opt.textContent = `${readDates.has(b.date) ? "✓ " : ""}${b.label}`;
+    });
+  }
+
+  function renderProgress() {
+    const total = DAILY_BRIEFS.length;
+    const done = DAILY_BRIEFS.filter(b => readDates.has(b.date)).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    overallText.textContent = `${done} / ${total} read (${pct}%)`;
+    overallFill.style.width = `${pct}%`;
+
+    trackGrid.innerHTML = TRACKS.map(t => {
+      const tp = t.total ? Math.round((t.done / t.total) * 100) : 0;
+      return `
+        <div class="track-pill">
+          <div class="top"><strong>${t.name}</strong><span>${t.done}/${t.total}</span></div>
+          <div class="mini-bar"><div class="mini-fill" style="width:${tp}%"></div></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderDay(index, highlightId = null) {
+    if (!DAILY_BRIEFS.length) return;
+    currentIndex = index;
+    const brief = DAILY_BRIEFS[index];
+    localStorage.setItem("gdb_last_date", brief.date);
+
+    daySelect.value = index;
+    nextDayBtn.disabled = index === 0;
+    prevDayBtn.disabled = index === DAILY_BRIEFS.length - 1;
+
+    const isDone = readDates.has(brief.date);
+    markDoneBtn.textContent = isDone ? "✓ Brief Done" : "Mark Brief Done";
+    markDoneBtn.classList.toggle("done", isDone);
+
+    kpiGrid.innerHTML = (brief.kpis || []).map(k => `
+      <div class="kpi">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-val ${k.cls || ""}">${k.value}</div>
+        <div class="kpi-note">${k.note || ""}</div>
+      </div>
+    `).join("");
+
+    sectionsWrap.innerHTML = (brief.sections || []).map(s => `
+      <article class="card" id="sec_${s.id}">
+        <h2><span class="tag">${s.tag}</span>${s.title}</h2>
+        ${s.html}
+      </article>
+    `).join("");
+
+    if (highlightId) {
+      const target = document.getElementById(`sec_${highlightId}`);
+      if (target) {
+        target.classList.add("highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => target.classList.remove("highlight"), 2200);
+      }
+    }
+  }
+
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      searchResults.classList.remove("open");
+      searchResults.innerHTML = "";
+      return;
+    }
+
+    const matches = [];
+    DAILY_BRIEFS.forEach((b, bIdx) => {
+      (b.sections || []).forEach(s => {
+        const text = `${b.label} ${s.tag} ${s.title} ${s.html}`.toLowerCase();
+        if (text.includes(q)) {
+          matches.push({ bIdx, dateLabel: b.label, secId: s.id, tag: s.tag, title: s.title });
+        }
+      });
+    });
+
+    if (!matches.length) {
+      searchResults.innerHTML = `<div class="search-item">No matches for "${searchInput.value}"</div>`;
+    } else {
+      searchResults.innerHTML = matches.map(m => `
+        <div class="search-item" data-bidx="${m.bIdx}" data-secid="${m.secId}">
+          <strong>${m.dateLabel} • ${m.tag}</strong>
+          <span>${m.title}</span>
+        </div>
+      `).join("");
+    }
+    searchResults.classList.add("open");
+  });
+
+  searchResults.addEventListener("click", e => {
+    const item = e.target.closest(".search-item[data-bidx]");
+    if (!item) return;
+    const bIdx = Number(item.dataset.bidx);
+    const secId = item.dataset.secid;
+    searchResults.classList.remove("open");
+    searchInput.value = "";
+    renderDay(bIdx, secId);
+  });
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".search-wrap")) searchResults.classList.remove("open");
+  });
+
+  daySelect.addEventListener("change", () => renderDay(Number(daySelect.value)));
+  prevDayBtn.addEventListener("click", () => { if (currentIndex < DAILY_BRIEFS.length - 1) renderDay(currentIndex + 1); });
+  nextDayBtn.addEventListener("click", () => { if (currentIndex > 0) renderDay(currentIndex - 1); });
+
+  markDoneBtn.addEventListener("click", () => {
+    if (!DAILY_BRIEFS.length) return;
+    const d = DAILY_BRIEFS[currentIndex].date;
+    if (readDates.has(d)) readDates.delete(d);
+    else readDates.add(d);
+    localStorage.setItem("gdb_read_dates", JSON.stringify([...readDates]));
+    updateDropdownChecks();
+    renderProgress();
+    renderDay(currentIndex);
+  });
+
+  resumeBtn.addEventListener("click", () => {
+    const last = localStorage.getItem("gdb_last_date");
+    const idx = DAILY_BRIEFS.findIndex(b => b.date === last);
+    renderDay(idx >= 0 ? idx : 0);
+  });
+
+  themeBtn.addEventListener("click", () => {
+    const root = document.documentElement;
+    const isDark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", isDark ? "light" : "dark");
+    themeBtn.textContent = isDark ? "Dark Mode" : "Light Mode";
+  });
+
+  async function boot() {
+    try {
+      const [briefsRes, syllabusRes] = await Promise.all([
+        fetch("./data/briefings.json?t=" + Date.now()),
+        fetch("./data/syllabus.json?t=" + Date.now())
+      ]);
+      DAILY_BRIEFS = await briefsRes.json();
+      const syllabus = await syllabusRes.json();
+      TRACKS = syllabus.tracks || [];
+
+      renderProgress();
+
+      if (!DAILY_BRIEFS.length) {
+        sectionsWrap.innerHTML = `
+          <div class="card empty-state">
+            <h2>No briefings generated yet</h2>
+            <p>Go to your GitHub repo → <strong>Actions</strong> → <strong>Generate Daily Brief</strong> → <strong>Run workflow</strong> to publish your first edition.</p>
+          </div>`;
+        prevDayBtn.disabled = true;
+        nextDayBtn.disabled = true;
+        markDoneBtn.disabled = true;
+        return;
+      }
+
+      daySelect.innerHTML = "";
+      DAILY_BRIEFS.forEach((b, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${readDates.has(b.date) ? "✓ " : ""}${b.label}`;
+        daySelect.appendChild(opt);
+      });
+
+      const savedDate = localStorage.getItem("gdb_last_date");
+      const startIdx = DAILY_BRIEFS.findIndex(b => b.date === savedDate);
+      renderDay(startIdx >= 0 ? startIdx : 0);
+    } catch (err) {
+      sectionsWrap.innerHTML = `<div class="card empty-state"><p>Could not load briefing data. Make sure GitHub Pages is active and try refreshing.</p></div>`;
+    }
+  }
+
+  boot();
+</script>
+</body>
+</html>
