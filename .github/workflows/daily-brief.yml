@@ -1,0 +1,38 @@
+name: Generate Daily Brief
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # Runs every day at 9:00 AM GMT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Gemini SDK
+        run: pip install google-genai
+
+      - name: Generate today's briefing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash
+        run: python scripts/generate_brief.py
+
+      - name: Commit & push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/briefings.json data/syllabus.json
+          git diff --cached --quiet || git commit -m "chore: daily brief $(date -u +%Y-%m-%d)"
+          git push
